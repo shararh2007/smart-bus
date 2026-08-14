@@ -1,0 +1,20 @@
+# Node & Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+.eslintcache
+
+# Java & Backend
+backend/target/
+backend/.mvn/
+backend/.env
+backend/*.log
+
+# IDE & System
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
