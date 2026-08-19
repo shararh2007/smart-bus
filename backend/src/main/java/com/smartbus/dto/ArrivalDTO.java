@@ -2,6 +2,7 @@ package com.smartbus.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
 
 public class ArrivalDTO {
 
@@ -25,8 +26,13 @@ public class ArrivalDTO {
     private Double currentLatitude;
     private Double currentLongitude;
     private Double currentSpeed;
+    private Double speedKmh;
+    private Double distanceKm;
     private Integer estimatedArrivalMinutes;
+    private String estimatedArrivalTime;
+    private String status;
     private String statusMessage;
+    private OffsetDateTime lastUpdated;
 
     public ArrivalDTO() {
     }
@@ -149,6 +155,24 @@ public class ArrivalDTO {
 
     public void setCurrentSpeed(Double currentSpeed) {
         this.currentSpeed = currentSpeed;
+        this.speedKmh = currentSpeed;
+    }
+
+    public Double getSpeedKmh() {
+        return speedKmh != null ? speedKmh : currentSpeed;
+    }
+
+    public void setSpeedKmh(Double speedKmh) {
+        this.speedKmh = speedKmh;
+        this.currentSpeed = speedKmh;
+    }
+
+    public Double getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(Double distanceKm) {
+        this.distanceKm = distanceKm;
     }
 
     public Integer getEstimatedArrivalMinutes() {
@@ -159,11 +183,35 @@ public class ArrivalDTO {
         this.estimatedArrivalMinutes = estimatedArrivalMinutes;
     }
 
+    public String getEstimatedArrivalTime() {
+        return estimatedArrivalTime;
+    }
+
+    public void setEstimatedArrivalTime(String estimatedArrivalTime) {
+        this.estimatedArrivalTime = estimatedArrivalTime;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public String getStatusMessage() {
         return statusMessage;
     }
 
     public void setStatusMessage(String statusMessage) {
         this.statusMessage = statusMessage;
+    }
+
+    public OffsetDateTime getLastUpdated() {
+        return lastUpdated;
+    }
+
+    public void setLastUpdated(OffsetDateTime lastUpdated) {
+        this.lastUpdated = lastUpdated;
     }
 }
