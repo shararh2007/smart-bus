@@ -6,12 +6,17 @@ import com.smartbus.dto.TrackingDTO;
 import com.smartbus.entity.Bus;
 import com.smartbus.entity.BusRoute;
 import com.smartbus.entity.BusTracking;
+import com.smartbus.entity.Route;
+import com.smartbus.entity.RouteStop;
 import com.smartbus.exception.BadRequestException;
 import com.smartbus.exception.ResourceNotFoundException;
 import com.smartbus.repository.BusRepository;
 import com.smartbus.repository.BusRouteRepository;
 import com.smartbus.repository.BusTrackingRepository;
+import com.smartbus.repository.RouteStopRepository;
 import com.smartbus.service.BusService;
+import com.smartbus.service.simulation.BusTrackingSimulationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,13 +32,19 @@ public class BusServiceImpl implements BusService {
     private final BusRepository busRepository;
     private final BusRouteRepository busRouteRepository;
     private final BusTrackingRepository busTrackingRepository;
+    private final RouteStopRepository routeStopRepository;
+
+    @Autowired(required = false)
+    private BusTrackingSimulationService simulationService;
 
     public BusServiceImpl(BusRepository busRepository,
-                          BusRouteRepository busRouteRepository,
-                          BusTrackingRepository busTrackingRepository) {
+                           BusRouteRepository busRouteRepository,
+                           BusTrackingRepository busTrackingRepository,
+                           RouteStopRepository routeStopRepository) {
         this.busRepository = busRepository;
         this.busRouteRepository = busRouteRepository;
         this.busTrackingRepository = busTrackingRepository;
+        this.routeStopRepository = routeStopRepository;
     }
 
     @Override
@@ -137,7 +148,7 @@ public class BusServiceImpl implements BusService {
             lon = latestTracking.get().getLongitude();
         }
 
-        return new LocationDTO(
+        LocationDTO location = new LocationDTO(
                 bus.getId(),
                 bus.getBusNumber(),
                 bus.getRegistrationNumber(),
@@ -147,6 +158,33 @@ public class BusServiceImpl implements BusService {
                 speed,
                 lastUpdated
         );
+
+        // Resolve route information
+        List<BusRoute> busRoutes = busRouteRepository.findByBusId(bus.getId());
+        if (!busRoutes.isEmpty()) {
+            Route route = busRoutes.get(0).getRoute();
+            location.setRouteId(route.getId());
+            location.setRouteNumber(route.getRouteNumber());
+            location.setRouteName(route.getRouteName());
+
+            // Resolve current stop and next stop
+            if (simulationService != null) {
+                location.setCurrentStop(simulationService.getCurrentStopName(bus.getId()));
+                location.setNextStop(simulationService.getNextStopName(bus.getId()));
+            }
+
+            if (location.getCurrentStop() == null) {
+                List<RouteStop> stops = routeStopRepository.findByRouteIdOrderByStopOrderAsc(route.getId());
+                if (!stops.isEmpty()) {
+                    location.setCurrentStop(stops.get(0).getStop().getStopName());
+                    if (stops.size() > 1) {
+                        location.setNextStop(stops.get(1).getStop().getStopName());
+                    }
+                }
+            }
+        }
+
+        return location;
     }
 
     @Override
@@ -156,7 +194,7 @@ public class BusServiceImpl implements BusService {
             throw new ResourceNotFoundException("Bus", "id", id);
         }
 
-        List<BusTracking> trackingList = busTrackingRepository.findByBusIdOrderByRecordedAtDesc(id);
+        List<BusTracking> trackingList = busTrackingRepository.findTop20ByBusIdOrderByRecordedAtDesc(id);
         return trackingList.stream().map(t -> new TrackingDTO(
                 t.getId(),
                 t.getBus().getId(),

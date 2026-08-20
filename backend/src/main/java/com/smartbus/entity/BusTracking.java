@@ -42,6 +42,15 @@ public class BusTracking {
         this.latitude = latitude;
         this.longitude = longitude;
         this.speed = speed != null ? speed : 0.0;
+        this.recordedAt = OffsetDateTime.now();
+    }
+
+    public BusTracking(Bus bus, Double latitude, Double longitude, Double speed, OffsetDateTime recordedAt) {
+        this.bus = bus;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.speed = speed != null ? speed : 0.0;
+        this.recordedAt = recordedAt != null ? recordedAt : OffsetDateTime.now();
     }
 
     public Long getId() {

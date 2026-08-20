@@ -11,12 +11,19 @@ public class LocationDTO {
     private Double latitude;
     private Double longitude;
     private Double speed;
+    private Long routeId;
+    private String routeNumber;
+    private String routeName;
+    private String currentStop;
+    private String nextStop;
+    private OffsetDateTime updatedAt;
     private OffsetDateTime lastUpdated;
 
     public LocationDTO() {
     }
 
-    public LocationDTO(Long busId, String busNumber, String registrationNumber, String status, Double latitude, Double longitude, Double speed, OffsetDateTime lastUpdated) {
+    public LocationDTO(Long busId, String busNumber, String registrationNumber, String status,
+                       Double latitude, Double longitude, Double speed, OffsetDateTime updatedAt) {
         this.busId = busId;
         this.busNumber = busNumber;
         this.registrationNumber = registrationNumber;
@@ -24,7 +31,8 @@ public class LocationDTO {
         this.latitude = latitude;
         this.longitude = longitude;
         this.speed = speed;
-        this.lastUpdated = lastUpdated;
+        this.updatedAt = updatedAt;
+        this.lastUpdated = updatedAt;
     }
 
     public Long getBusId() {
@@ -83,11 +91,61 @@ public class LocationDTO {
         this.speed = speed;
     }
 
+    public Long getRouteId() {
+        return routeId;
+    }
+
+    public void setRouteId(Long routeId) {
+        this.routeId = routeId;
+    }
+
+    public String getRouteNumber() {
+        return routeNumber;
+    }
+
+    public void setRouteNumber(String routeNumber) {
+        this.routeNumber = routeNumber;
+    }
+
+    public String getRouteName() {
+        return routeName;
+    }
+
+    public void setRouteName(String routeName) {
+        this.routeName = routeName;
+    }
+
+    public String getCurrentStop() {
+        return currentStop;
+    }
+
+    public void setCurrentStop(String currentStop) {
+        this.currentStop = currentStop;
+    }
+
+    public String getNextStop() {
+        return nextStop;
+    }
+
+    public void setNextStop(String nextStop) {
+        this.nextStop = nextStop;
+    }
+
+    public OffsetDateTime getUpdatedAt() {
+        return updatedAt != null ? updatedAt : lastUpdated;
+    }
+
+    public void setUpdatedAt(OffsetDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+        this.lastUpdated = updatedAt;
+    }
+
     public OffsetDateTime getLastUpdated() {
-        return lastUpdated;
+        return lastUpdated != null ? lastUpdated : updatedAt;
     }
 
     public void setLastUpdated(OffsetDateTime lastUpdated) {
         this.lastUpdated = lastUpdated;
+        this.updatedAt = lastUpdated;
     }
 }
