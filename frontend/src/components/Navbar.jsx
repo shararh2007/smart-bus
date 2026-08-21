@@ -1,62 +1,87 @@
 import React, { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
-import { Bus, MapPin, Clock, LayoutDashboard, Shield, Menu, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Bus, MapPin, Radio, Shield, Menu, X, Clock } from 'lucide-react';
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
-  const closeMobile = () => setMobileOpen(false);
+  const navLinks = [
+    { path: '/', label: 'Home', icon: Bus },
+    { path: '/stops', label: 'Bus Stops', icon: MapPin },
+    { path: '/arrivals', label: 'Live Arrivals', icon: Clock },
+    { path: '/buses', label: 'Buses', icon: Radio },
+    { path: '/admin', label: 'Admin', icon: Shield },
+  ];
+
+  const isActive = (path) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path);
+  };
 
   return (
-    <nav className="navbar">
+    <header className="navbar">
       <div className="navbar-container">
-        <Link to="/" className="nav-brand" onClick={closeMobile}>
+        {/* Brand */}
+        <Link to="/" className="navbar-brand" onClick={() => setMobileMenuOpen(false)}>
           <div className="brand-icon-wrapper">
             <Bus size={22} />
           </div>
-          <span>SmartTransit</span>
+          <div className="brand-text">
+            <span className="brand-title">SmartBus</span>
+            <span className="brand-subtitle">Live Transit Platform</span>
+          </div>
         </Link>
 
-        <ul className={`nav-links ${mobileOpen ? 'mobile-open' : ''}`}>
-          <li>
-            <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMobile}>
-              Home
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/stops" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMobile}>
-              <MapPin size={16} />
-              Bus Stops
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/buses" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMobile}>
-              <Bus size={16} />
-              Fleet & Buses
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/arrivals" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMobile}>
-              <Clock size={16} />
-              Live Arrivals
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/admin" className={({ isActive }) => `nav-link nav-admin-btn ${isActive ? 'active' : ''}`} onClick={closeMobile}>
-              <Shield size={16} />
-              Admin
-            </NavLink>
-          </li>
-        </ul>
+        {/* Desktop Navigation Links */}
+        <nav className="nav-links">
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.path);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`nav-link ${active ? 'active' : ''}`}
+              >
+                <Icon size={16} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
+        {/* Mobile menu hamburger toggle */}
         <button
-          className="mobile-toggle-btn"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle navigation menu"
+          type="button"
+          className="mobile-menu-btn"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle Navigation Menu"
         >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
-    </nav>
+
+      {/* Mobile Drawer Menu */}
+      {mobileMenuOpen && (
+        <div className="mobile-menu-drawer">
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.path);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`mobile-nav-link ${active ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </header>
   );
 }

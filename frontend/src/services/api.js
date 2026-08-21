@@ -10,11 +10,11 @@ const apiClient = axios.create({
   timeout: 10000,
 });
 
-// Interceptor to handle responses and common errors
+// Response error handler
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const errorMsg = error.response?.data?.message || error.message || 'Network error occurred';
+    const errorMsg = error.response?.data?.message || error.message || 'Network communication error';
     return Promise.reject(new Error(errorMsg));
   }
 );
@@ -68,5 +68,16 @@ export const trackingService = {
   getBusLocation: (busId) => apiClient.get(`/tracking/buses/${busId}/location`).then((res) => res.data),
   getBusTracking: (busId) => apiClient.get(`/tracking/buses/${busId}`).then((res) => res.data),
 };
+
+// Direct convenience helpers matching requirements
+export const getBuses = busService.getAll;
+export const getBus = busService.getById;
+export const getBusLocation = busService.getLocation;
+export const getBusTracking = busService.getTracking;
+export const getStops = stopService.getAll;
+export const getStop = stopService.getById;
+export const getArrivals = stopService.getArrivals;
+export const getRoutes = routeService.getAll;
+export const getRoute = routeService.getById;
 
 export default apiClient;
